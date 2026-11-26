@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>خزنة الأسرار VIP 🔐</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <script src="https://jsdelivr.net"></script>
+    <style>
+        :root {
+            --gold: #d4af37;
+            --gold-light: #f9e29c;
+            --gold-dark: #aa820a;
+            --black: #080808;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--black);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            background-image: radial-gradient(circle at center, #1d170a 0%, #050505 100%);
+        }
+        #top-bar {
+            display: none;
+            position: fixed;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 92%;
+            max-width: 420px;
+            background: rgba(15, 15, 15, 0.95);
+            border: 1px solid var(--gold);
+            border-radius: 30px;
+            padding: 10px 15px;
+            z-index: 1000;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 5px 25px rgba(212, 175, 55, 0.3);
+        }
+        .mini-timer {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            direction: ltr;
+            font-size: 0.95rem;
+            color: var(--gold-light);
+            font-weight: 900;
+        }
+        .mini-timer span {
+            background: #000;
+            border: 1px solid var(--gold-dark);
+            padding: 4px 10px;
+            border-radius: 10px;
+        }
+        .music-btn {
+            background: linear-gradient(45deg, var(--gold-dark), var(--gold));
+            border: none;
+            color: #000;
+            padding: 5px 15px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 900;
+            font-size: 0.8rem;
+        }
+        .scene {
+            width: 100%;
+            max-width: 550px;
+            padding: 20px;
+            margin-top: 95px;
+            text-align: center;
+            animation: fadeIn 0.8s ease;
+        }
+        #scene-vault { margin-top: 0; }
+        .hidden { display: none !important; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .vault-box {
+            background: linear-gradient(145deg, #181818, #0c0c0c);
+            border: 2px solid var(--gold);
+            border-radius: 25px;
+            padding: 30px 20px;
+            max-width: 360px;
+            margin: 0 auto;
+            box-shadow: 0 0 40px rgba(212, 175, 55, 0.25);
+        }
+        .vault-title { color: var(--gold); font-size: 1.5rem; font-weight: 900; margin: 10px 0 5px; }
+        .display-screen {
+            background: #000;
+            border: 1px solid var(--gold-dark);
+            border-radius: 12px;
+            height: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.6rem;
+            letter-spacing: 3px;
+            color: var(--gold-light);
+            font-weight: bold;
+            margin: 15px 0 10px;
+            direction: ltr;
+        }
+        .error-msg {
+            min-height: 40px;
+            color: #ff5252;
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            direction: ltr;
+        }
+        .key {
+            background: linear-gradient(145deg, #222, #111);
+            border: 1px solid var(--gold-dark);
+            color: var(--gold-light);
+            font-size: 1.3rem;
+            font-weight: bold;
+            padding: 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+        }
+        .key:active { transform: scale(0.92); background: var(--gold); color: #000; }
+        .key.clear { color: #ff6b6b; border-color: #ff6b6b; font-size: 1rem; }
+        .key.enter { background: linear-gradient(45deg, var(--gold-dark), var(--gold)); color: #000; font-weight: 900; grid-column: span 3; }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25%, 75% { transform: translateX(-8px); }
+            50% { transform: translateX(8px); }
+        }
+        .shake { animation: shake 0.4s; }
+        .cake-container { margin: 20px auto; cursor: pointer; padding: 15px; }
+        .cake-visual {
+            position: relative;
+            width: 180px;
+            height: 140px;
+            margin: 50px auto 20px;
+            background: linear-gradient(to right, #1a1a1a, #2c2c2c, #1a1a1a);
+            border: 2px solid var(--gold);
+            border-radius: 15px 15px 5px 5px;
+            box-shadow: 0 10px 30px rgba(212, 175, 55, 0.3);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .cake-visual::before {
+            content: "17";
+            font-size: 3rem;
+            font-weight: 900;
+            color: var(--gold);
+            text-shadow: 0 0 15px rgba(212, 175, 55, 0.6);
+        }
+        .candle {
+            position: absolute;
+            top: -45px;
+            width: 16px;
+            height: 45px;
+            background: repeating-linear-gradient(45deg, var(--gold), var(--gold) 5px, #fff 5px, #fff 10px);
+            border-radius: 4px;
+        }
+        .flame {
+            position: absolute;
+            top: -28px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 18px;
+            height: 28px;
+            background: radial-gradient(ellipse at bottom, #fff 0%, #ffeb3b 40%, #ff9800 80%, transparent 100%);
+            border-radius: 50% 50% 20% 20%;
+            box-shadow: 0 0 20px #ff9800, 0 0 40px #ffeb3b;
+            animation: flicker 0.15s infinite alternate;
+        }
+        @keyframes flicker {
+            from { transform: translateX(-50%) scale(1); }
+            to { transform: translateX(-50%) scale(1.1) rotate(2deg); }
+        }
+        .letter-box {
+            background: rgba(18, 18, 18, 0.95);
+            border: 2px solid var(--gold);
+            border-radius: 20px;
+            padding: 25px 20px;
+            text-align: right;
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.2);
+        }
+        #typed-text {
+            font-size: 1.05rem;
+            line-height: 1.9;
+            color: #f0f0f0;
+            white-space: pre-line;
+            min-height: 200px;
+        }
+        .gold-btn {
+            background: linear-gradient(45deg, var(--gold-dark), var(--gold));
+            color: #000;
+            border: none;
+            padding: 14px 30px;
+            font-size: 1.1rem;
+            font-weight: 900;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.5);
+            margin-top: 20px;
+            transition: 0.3s;
+        }
+        .gold-btn:hover { transform: scale(1.05); }
+        .ticket-box {
+            background: linear-gradient(135deg, #1c180d 0%, #0d0d0d 100%);
+            border: 3px double var(--gold);
+            border-radius: 20px;
+            padding: 30px 20px;
+            box-shadow: 0 0 40px rgba(212, 175, 55, 0.3);
+        }
+        .wish-input {
+            width: 100%;
+            background: #000;
+            border: 1px solid var(--gold);
+            border-radius: 12px;
+            padding: 15px;
+            color: var(--gold-light);
+            font-family: 'Cairo', sans-serif;
+            font-size: 1rem;
+            margin: 15px 0;
+            text-align: center;
+        }
+        .wish-input:focus { outline: none; box-shadow: 0 0 15px rgba(212, 175, 55, 0.4); }
+    </style>
+</head>
+<body>
+    <audio id="bg-music" loop>
+        <source src="Albumaty.Com.Soma.Agda3.So7ab.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="top-bar">
+        <div class="mini-timer">
+            <span id="d">00ي</span>
+            <span id="h">00س</span>
+            <span id="m">00د</span>
+            <span id="s">00ث</span>
+        </div>
+        <button class="music-btn" onclick="toggleMusic()" id="music-toggle">⏸️ إيقاف الأغنية</button>
+    </div>
+
+    <div id="scene-vault" class="scene">
+        <div class="vault-box" id="vault-box">
+            <div style="font-size: 3rem;">🔐</div>
+            <div class="vault-title">خزنة الأسرار الملكية</div>
+            <p style="color: #aaa; font-size: 0.9rem;">أدخلي الرمز السري لفتح هديتك</p>
+            
+            <div class="display-screen" id="pin-display"></div>
+            <div class="error-msg" id="error-msg"></div>
+
+            <div class="keypad">
+                <button class="key" onclick="addNum('1')">1</button>
+                <button class="key" onclick="addNum('2')">2</button>
+                <button class="key" onclick="addNum('3')">3</button>
+                <button class="key" onclick="addNum('4')">4</button>
+                <button class="key" onclick="addNum('5')">5</button>
+                <button class="key" onclick="addNum('6')">6</button>
+                <button class="key" onclick="addNum('7')">7</button>
+                <button class="key" onclick="addNum('8')">8</button>
+                <button class="key" onclick="addNum('9')">9</button>
+                <button class="key" onclick="addNum('/')">/</button>
+                <button class="key" onclick="addNum('0')">0</button>
+                <button class="key clear" onclick="clearPin()">مسح</button>
+                <button class="key enter" onclick="checkPin()">فتح الخزنة 🔓</button>
+            </div>
+        </div>
+    </div>
+    <div id="scene-cake" class="scene hidden">
+        <h2 style="color: var(--gold); font-size: 1.8rem;">أهلاً بالأسطورة في ليلتها! 👑</h2>
+        <p style="color: #ccc; margin-top: 10px;">اتمني أمنية حلوة لسنة 2027.. وادوسي على الشمعة عشان تطفيها!</p>
+        
+        <div class="cake-container" onclick="blowCandle()">
+            <div class="cake-visual">
+                <div class="candle">
+                    <div class="flame" id="flame"></div>
+                </div>
+            </div>
+            <p style="color: var(--gold-light); font-size: 0.9rem;">👆 اضغطي على التورتة لإطفاء الشمعة</p>
+        </div>
+    </div>
+
+    <div id="scene-letter" class="scene hidden">
+        <div class="letter-box">
+            <div id="typed-text"></div>
+            <div style="text-align: center;">
+                <button id="next-ticket-btn" class="gold-btn hidden" onclick="showTicket()">اضغطي لاستلام هديتك الأخيرة 🎟️</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="scene-ticket" class="scene hidden">
+        <div class="ticket-box">
+            <div style="font-size: 2.5rem;">🎟️🩺</div>
+            <h2 style="color: var(--gold); margin: 10px 0;">تذكرة تحقيق الأحلام 2027</h2>
+            <p style="color: #ccc; font-size: 0.95rem;">دفعة الطب والبكالوريا بإذن الله ✨</p>
+            
+            <input type="text" id="wish-input" class="wish-input" placeholder="اكتبي أمنيتك الكبيرة للسنة الجديدة هنا...">
+            <button class="gold-btn" onclick="confirmWish()">تأكيد الأمنية ✨</button>
+            
+            <p id="wish-reply" style="color: var(--gold-light); margin-top: 20px; font-weight: bold; line-height: 1.7;"></p>
+        </div>
+    </div>
+
+    <div id="raw-message" style="display: none;">كل سنة وإنتي طيبة يا أمان أيامي وأقرب روح لقلبي.. ❤️
+
+إحنا النهاردة بنودع سنة وبنستقبل 2027، بس بالنسبة لي التاريخ ده عمره ما كان مجرد بداية سنة جديدة في النتيجة، ده اليوم اللي ربنا بعتلي فيه أجمل هدية في عمري، اليوم اللي اتولدت فيه الإنسانة اللي علمتني يعني إيه صحوبية بجد، ويعني إيه حد يفضل جنبك من غير شروط ولا حسابات.
+
+أنا يمكن مش بعرف أعبر عن مشاعري بالكلام، بس أنا بحبك.. وبحبك أوي كمان! إنتي أختي، وإنتي اللي وقفتي جنبي ودعمتيني في كل خطوة في حياتي، وإنتي السند والضهر اللي عمري ما خفت أميل عليه. وجودك بيهوّن أي تعب، وضحكتك بترد فيا الروح من تاني.
+
+إنتي تستاهلي كل خير في الدنيا، وبدعيلك من كل قلبي في السنة الجديدة إن 2027 تكون سنة جبر الخواطر ليكي. وأمنيتي ليكي وإنتي بتتمي 17 سنة إني أشوفك أكبر دكتورة في الدنيا.. إنتي قدها وقد البكالوريا، وهتحققي حلمك بإذن الله عشان إنتي مجتهدة وتتعبى وتستاهلي كل نجاح وفرحة.
+
+مهما كبرنا ومهما الدنيا شغلتنا، هتفضلي إنتي صاحبة عمري اللي مفيش حد يقدر ياخد مكانها أبداً. كل سنة وإنتي منورة دنيتي، وكل سنة وإحنا مع بعض للأبد.. 🥂✨🩺❤️</div>
+
+    <script>
+        let currentPin = "";
+        const correctPin = "1/1/2010";
+        const funnyErrors = [
+            "غلط يا فاشلة! شكلك كبرتي وخرّفتي بدري 😂",
+            "إيه الهبد ده؟ ركزي شوية ده رقمك إنتي شخصياً! 🙄",
+            "حاولي تاني.. الخزنة دي للأذكياء بس! 🧠❌",
+            "لو معرفتيش تفتحيها هقفل الموقع ومفيش هدية! 😜",
+            "يا بنتي ده أسهل تاريخ في الدنيا، فوقي كده! 🤦‍♀️"
+        ];
+        let errorIndex = 0;
+
+        function addNum(num) {
+            if (currentPin.length < 10) {
+                currentPin += num;
+                document.getElementById("pin-display").innerText = currentPin;
+            }
+        }
+
+        function clearPin() {
+            currentPin = "";
+            document.getElementById("pin-display").innerText = "";
+            document.getElementById("error-msg").innerText = "";
+        }
+
+        function checkPin() {
+            if (currentPin === correctPin) {
+                document.getElementById("bg-music").play().catch(e => {});
+                document.getElementById("top-bar").style.display = "flex";
+                document.getElementById("scene-vault").classList.add("hidden");
+                document.getElementById("scene-cake").classList.remove("hidden");
+            } else {
+                const box = document.getElementById("vault-box");
+                box.classList.remove("shake");
+                void box.offsetWidth;
+                box.classList.add("shake");
+                document.getElementById("error-msg").innerText = funnyErrors[errorIndex];
+                errorIndex = (errorIndex + 1) % funnyErrors.length;
+                currentPin = "";
+                document.getElementById("pin-display").innerText = "";
+            }
+        }
+
+        function blowCandle() {
+            document.getElementById("flame").style.display = "none";
+            launchFireworks();
+            
+            const fullText = document.getElementById("raw-message").innerText;
+            
+            setTimeout(() => {
+                document.getElementById("scene-cake").classList.add("hidden");
+                document.getElementById("scene-letter").classList.remove("hidden");
+                typeWriter(fullText, 0);
+            }, 1000);
+        }
+
+        function typeWriter(text, i) {
+            if (i < text.length) {
+                document.getElementById("typed-text").innerHTML += text.charAt(i);
+                setTimeout(() => typeWriter(text, i + 1), 35);
+            } else {
+                document.getElementById("next-ticket-btn").classList.remove("hidden");
+            }
+        }
+
+        function showTicket() {
+            document.getElementById("scene-letter").classList.add("hidden");
+            document.getElementById("scene-ticket").classList.remove("hidden");
+        }
+
+        function confirmWish() {
+            const wish = document.getElementById("wish-input").value.trim();
+            if (!wish) {
+                document.getElementById("wish-reply").innerText = "اكتبي أمنيتك الأول يا دكتورة متكسليش! 😄";
+                return;
+            }
+            document.getElementById("wish-reply").innerText = "✨ تم تسجيل أمنيتك في السما بإذن الله! وأنا شاهدة وهكون في ضهرك خطوة بخطوة لحد ما تحققيها يا أجمل دكتورة في 2027 🩺❤️";
+            launchFireworks();
+        }
+
+        function launchFireworks() {
+            const end = Date.now() + 4000;
+            (function frame() {
+                if (typeof confetti !== "undefined") {
+                    confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#d4af37', '#f9e29c', '#ffffff'] });
+                    confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#d4af37', '#f9e29c', '#ffffff'] });
+                }
+                if (Date.now() < end) requestAnimationFrame(frame);
+            }());
+        }
+
+        function toggleMusic() {
+            const music = document.getElementById("bg-music");
+            const btn = document.getElementById("music-toggle");
+            if (music.paused) {
+                music.play();
+                btn.innerText = "⏸️ إيقاف الأغنية";
+            } else {
+                music.pause();
+                btn.innerText = "▶️ تشغيل الأغنية";
+            }
+        }
+
+        const targetDate = new Date("January 1, 2027 00:00:00").getTime();
+        setInterval(function() {
+            const now = new Date().getTime();
+            const distance = targetDate - now;
+            if (distance < 0) return;
+
+            const d = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const h = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const m = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const s = Math.floor((distance % (1000 * 60)) / 1000);
+
+            document.getElementById("d").innerText = (d < 10 ? "0" + d : d) + "ي";
+            document.getElementById("h").innerText = (h < 10 ? "0" + h : h) + "س";
+            document.getElementById("m").innerText = (m < 10 ? "0" + m : m) + "د";
+            document.getElementById("s").innerText = (s < 10 ? "0" + s : s) + "ث";
+        }, 1000);
+    </script>
+</body>
+</html>
